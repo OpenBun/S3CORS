@@ -1,0 +1,39 @@
+{
+  "name": "s3-cors-manager",
+  "version": "1.0.0",
+  "description": "Stateless HTTP API for managing CORS configuration on S3-compatible buckets",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "keygen": "tsx scripts/generate-keypair.ts",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1106.0",
+    "@fastify/rate-limit": "^11.2.0",
+    "@fastify/swagger": "^9.8.1",
+    "@fastify/swagger-ui": "^6.1.1",
+    "dotenv": "^17.4.2",
+    "fastify": "^5.11.3",
+    "ipaddr.js": "^2.5.0",
+    "libsodium-wrappers": "^0.8.4",
+    "p-limit": "^7.3.1",
+    "pino": "^10.3.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "tsx": "^4.23.12",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}

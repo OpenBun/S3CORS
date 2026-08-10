@@ -1,0 +1,31 @@
+services:
+  s3-cors-manager:
+    build: .
+    image: s3-cors-manager:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      API_KEY: ${API_KEY}
+      ENCRYPTION_REQUIRED: ${ENCRYPTION_REQUIRED:-true}
+      ENCRYPTION_KEYS: ${ENCRYPTION_KEYS}
+      ACTIVE_ENCRYPTION_KEY_ID: ${ACTIVE_ENCRYPTION_KEY_ID}
+      BULK_CONCURRENCY: ${BULK_CONCURRENCY:-10}
+      MAX_BULK_BUCKETS: ${MAX_BULK_BUCKETS:-500}
+      MAX_RETRIES: ${MAX_RETRIES:-3}
+      ALLOW_PRIVATE_ENDPOINTS: ${ALLOW_PRIVATE_ENDPOINTS:-false}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-1m}
+      BULK_RATE_LIMIT_MAX: ${BULK_RATE_LIMIT_MAX:-10}
+      LOG_BUCKET_NAMES: ${LOG_BUCKET_NAMES:-true}
+      BODY_LIMIT_BYTES: ${BODY_LIMIT_BYTES:-1048576}
+      REQUEST_TIMEOUT_MS: ${REQUEST_TIMEOUT_MS:-30000}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
