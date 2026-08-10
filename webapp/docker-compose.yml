@@ -1,0 +1,18 @@
+services:
+  s3-cors-webapp:
+    build: .
+    image: s3-cors-webapp:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      S3CORS_API_URL: ${S3CORS_API_URL}
+      S3CORS_API_KEY: ${S3CORS_API_KEY}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -104,3 +104,16 @@ Single static `API_KEY` only — no multi-tenant key management, by design (woul
 - Local run: `.env` (from `.env.example`) -> `npm run build` -> `npm start`, or `npm run dev` for hot reload.
 - Deploy: `docker compose up -d --build` (generic), or see README's Easypanel/Dockhand sections.
 - If you see `NotImplemented` errors against a specific provider, check whether that provider actually supports the S3 bucket CORS API before assuming a bug in this service (see MinIO note above).
+
+## 8. Added: public `webapp/` consuming the API (BFF pattern)
+
+A separate, self-contained app was added at `webapp/` -- a public single-page CORS editor with no login. It is a plain Node.js + Fastify backend (no TypeScript, no build step, deliberately minimal) that:
+
+- Reads its own `webapp/.env` (`S3CORS_API_URL`, `S3CORS_API_KEY`, `PORT`) and never exposes `S3CORS_API_KEY` to the browser.
+- Serves a static vanilla-HTML/JS/CSS frontend from `webapp/public/` (no framework, no build step).
+- Proxies `POST /api/cors/get`, `POST /api/cors`, `POST /api/cors/delete`, `POST /api/cors/bulk`, `POST /api/cors/bulk/delete` to the real API's `/api/v1/*` endpoints.
+- Performs the sealed-box encryption of `accessKeyId`/`secretAccessKey` itself (`webapp/lib/upstreamClient.js`, using the same `libsodium-wrappers` sealed-box scheme as the main API), fetching and caching the main API's public key via `GET /api/v1/public-key`, with a one-shot cache-bust retry if the upstream reports `UnknownEncryptionKeyId` (covers key rotation).
+
+This exists specifically to solve a real problem: a pure static frontend calling the main API directly from the browser would either need the manager `API_KEY` baked into public JS (a full auth bypass -- anyone can read it via dev tools) or a separate weaker public auth scheme. Giving the webapp its own tiny backend keeps the manager `API_KEY` and the encryption step entirely server-side, while the webapp itself stays intentionally open (no login) since bucket credentials the end user enters are never persisted anywhere by either service.
+
+Deploy standalone (`webapp/docker-compose.yml`) or as a second service in the root `docker-compose.yml` pointed at the API over the internal Docker network -- see `webapp/README.md`.

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>S3 CORS Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>S3 CORS Manager</h1>
+    <p class="subtitle">Get, create, update, or delete CORS configuration on any S3-compatible bucket.</p>
+  </header>
+
+  <main>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="single">Single bucket</button>
+      <button class="tab-btn" data-tab="bulk">Bulk</button>
+    </nav>
+
+    <section class="card">
+      <h2>Bucket credentials</h2>
+      <div class="grid">
+        <label>Endpoint URL
+          <input id="endpoint" type="text" placeholder="https://s3.amazonaws.com" />
+        </label>
+        <label>Region
+          <input id="region" type="text" placeholder="us-east-1" />
+        </label>
+        <label>Access Key ID
+          <input id="accessKeyId" type="text" autocomplete="off" />
+        </label>
+        <label>Secret Access Key
+          <input id="secretAccessKey" type="password" autocomplete="off" />
+        </label>
+        <label class="checkbox">
+          <input id="forcePathStyle" type="checkbox" />
+          Force path-style addressing (required by most MinIO setups)
+        </label>
+      </div>
+
+      <div id="single-bucket-field" class="tab-panel active">
+        <label>Bucket name
+          <input id="bucket" type="text" placeholder="my-bucket" />
+        </label>
+      </div>
+
+      <div id="bulk-bucket-field" class="tab-panel">
+        <label>Bucket names (one per line)
+          <textarea id="buckets" rows="4" placeholder="bucket-1&#10;bucket-2&#10;bucket-3"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>CORS rules</h2>
+        <button id="add-rule" type="button" class="secondary">+ Add rule</button>
+      </div>
+      <div id="rules-container"></div>
+    </section>
+
+    <section class="actions">
+      <button id="btn-get" class="secondary" type="button">Get current CORS</button>
+      <button id="btn-save" class="primary" type="button">Create / Update CORS</button>
+      <button id="btn-delete" class="danger" type="button">Delete CORS</button>
+    </section>
+
+    <section class="card">
+      <h2>Result</h2>
+      <pre id="result">No action taken yet.</pre>
+    </section>
+  </main>
+
+  <footer>
+    <p>Credentials are encrypted server-side before being sent to the S3 CORS Manager API and are never stored.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
