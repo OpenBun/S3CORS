@@ -3,6 +3,36 @@ const METHODS = ["GET", "PUT", "POST", "DELETE", "HEAD"];
 let activeMode = "single";
 let activeEditor = "json";
 
+// ─────────────────────────────────────────────────────────────
+// Theme Toggle
+// ─────────────────────────────────────────────────────────────
+
+function getSystemTheme() {
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("theme", theme);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("theme");
+  if (saved) {
+    setTheme(saved);
+  }
+  // If no saved preference, let CSS handle it via prefers-color-scheme
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || getSystemTheme();
+  const next = current === "dark" ? "light" : "dark";
+  setTheme(next);
+}
+
+// Initialize theme immediately to prevent flash
+initTheme();
+
 // Default CORS rule template
 const DEFAULT_RULES = [
   {
@@ -422,3 +452,14 @@ $("add-rule").addEventListener("click", () => addRule());
 
 setJsonValue(DEFAULT_RULES);
 credsToggle.click(); // Open credentials by default
+
+// Theme toggle button
+$("theme-toggle").addEventListener("click", toggleTheme);
+
+// Listen for system theme changes
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+  // Only update if user hasn't set a preference
+  if (!localStorage.getItem("theme")) {
+    // CSS will handle it automatically, but we may need to update UI
+  }
+});
